@@ -12,3 +12,5 @@
 - Keep legacy and creator catalogs separately exported, with a combined catalog for order selection, so adding a category does not replace existing services.
 - Resolve payment URLs only through the explicit per-service map; services without a configured URL accept an email inquiry without charging or redirecting to a different tier.
 - Share creator catalog, scope, examples and FAQ sections between the homepage and creator category route to keep deliverables consistent.
+- Fail closed on checkout until a server-confirmed durable save exists; FormSubmit opaque responses and client UUID references are not save receipts. This prevents charging for lost orders.
+- Keep the admin surface data-free until server-side authentication and role authorization are connected; no client-only access gates or demo revenue. This protects private customer data.

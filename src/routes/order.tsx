@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { allServices, getService, getPaymentLink } from "@/lib/services";
 import { Button } from "@/components/ui/button";
+import { canProceedToPayment, createOrderReference } from "@/lib/order-safety";
 
 type OrderSearch = { service?: string | undefined };
 
@@ -35,7 +36,12 @@ function OrderPage() {
     getService(initial)?.id ?? "cv",
   );
   const [fileName, setFileName] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
+  const [orderReference, setOrderReference] = useState<string | null>(null);
+  const [submissionBlocked, setSubmissionBlocked] = useState(false);
+
+  useEffect(() => {
+    setOrderReference(createOrderReference());
+  }, []);
 
   // keep the selected service in sync when arriving from another service card
   useEffect(() => {
@@ -49,25 +55,13 @@ function OrderPage() {
   const total = service.price;
   const paymentLink = getPaymentLink(service);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const checkoutEnabled = canProceedToPayment(null, paymentLink);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    setSending(true);
-    if (!paymentLink) {
-      // Unconfigured tiers send an inquiry via the existing endpoint, never an incorrect checkout.
-      form.submit();
-      return;
-    }
-    try {
-      await fetch("https://formsubmit.co/ss.mm.97@hotmail.com", {
-        method: "POST",
-        body: new FormData(form),
-        mode: "no-cors",
-      });
-    } catch {
-      // even if the email delivery request fails we still send the customer to pay
-    }
-    if (paymentLink) window.location.href = paymentLink;
+    // An opaque FormSubmit response is not proof of a durable save.
+    // Do not send private data or redirect until server-backed saving exists.
+    setSubmissionBlocked(true);
   };
 
 
@@ -81,6 +75,12 @@ function OrderPage() {
         </p>
       </div>
 
+      <div role="status" className="mb-6 rounded-lg border border-border bg-secondary p-5 text-sm leading-7">
+        <p className="font-bold">الطلبات والدفع متوقفان مؤقتاً في هذه المعاينة</p>
+        <p className="text-muted-foreground">لا يمكن الانتقال للدفع قبل تأكيد حفظ الطلب بشكل آمن. لم يُحفظ طلبك ولم تُرسل بياناتك أو ملفاتك.</p>
+        {orderReference && <p className="mt-2 break-all text-muted-foreground">رقم مرجعي غير محفوظ: <span dir="ltr">{orderReference}</span></p>}
+      </div>
+
       <form
         action="https://formsubmit.co/ss.mm.97@hotmail.com"
         method="POST"
@@ -89,7 +89,9 @@ function OrderPage() {
         className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start"
       >
 
-        {paymentLink ? <input type="hidden" name="_next" value={paymentLink} /> : null}
+        {/* Keep the existing email destination and exact service payment map;
+            redirect is deliberately withheld until durable saving is connected. */}
+        {orderReference && <input type="hidden" name="order_reference" value={orderReference} />}
         <input type="hidden" name="_captcha" value="false" />
 
         <input type="hidden" name="_service" value={service.title} />
@@ -266,21 +268,18 @@ name="details"
               </span>
             </div>
 
-            {!paymentLink && <p className="mt-5 rounded-lg border border-navy-foreground/20 p-4 text-sm leading-7">رابط دفع {total} AED غير مفعّل لهذه الباقة بعد. يمكنك إرسال طلب اهتمام بالبريد فقط؛ لن يتم تحصيل مبلغ أو تحويلك إلى سعر آخر.</p>}
+            {!paymentLink && <p className="mt-5 rounded-lg border border-navy-foreground/20 p-4 text-sm leading-7">رابط دفع {total} AED غير مفعّل لهذه الباقة. الدفع غير متاح ولن يتم تحويلك إلى سعر آخر.</p>}
             <Button
               type="submit"
-              disabled={sending}
+              disabled={!checkoutEnabled}
               className="mt-6 h-auto w-full whitespace-normal rounded-xl bg-ai-gradient px-6 py-4 font-bold text-primary-foreground ai-glow disabled:opacity-70"
             >
-              {sending
-                ? paymentLink ? "جاري التحويل للدفع..." : "جاري إرسال طلب الاهتمام..."
-                : !paymentLink ? "إرسال طلب اهتمام — بدون دفع" : service.id === "cv"
-                  ? "اطلب سيرتك الآن – 19 AED"
-                  : "الانتقال للدفع"}
+              {!paymentLink ? "الدفع غير متاح لهذه الباقة" : "الانتقال للدفع — بعد حفظ الطلب"}
             </Button>
             <p className="mt-3 text-center text-xs text-navy-foreground/60">
-              {paymentLink ? "سيتم إرسال تفاصيل الطلب ثم تحويلك إلى Ziina لإتمام الدفع." : "إرسال الطلب لا يعني تأكيد التنفيذ أو سداد السعر."}
+              حفظ الطلب غير متاح في هذه المعاينة؛ لم يتم تحصيل أي مبلغ.
             </p>
+            {submissionBlocked && <p role="alert" className="mt-3 text-sm">تعذّر تأكيد حفظ الطلب. لم تُرسل بياناتك ولم يتم تحويلك للدفع.</p>}
           </div>
 
           <div className="mt-4 rounded-3xl border border-border bg-card p-5">
