@@ -1,13 +1,13 @@
-/** No durable order service is connected in this draft. Fail closed. */
-export const orderSavingAvailable = false;
+export type ServerSavedCheckout = {
+  reference: string;
+  paymentLink: string;
+};
 
-export function createOrderReference(): string {
-  return `ANJ-${crypto.randomUUID()}`;
+/** Payment is available only from a server-confirmed durable order save. */
+export function canProceedToPayment(saved: ServerSavedCheckout | null): boolean {
+  return Boolean(saved?.reference && saved.paymentLink);
 }
 
-export function canProceedToPayment(
-  savedOrderId: string | null,
-  paymentLink: string,
-): boolean {
-  return orderSavingAvailable && Boolean(savedOrderId) && Boolean(paymentLink);
+export function createIdempotencyKey(): string {
+  return crypto.randomUUID();
 }

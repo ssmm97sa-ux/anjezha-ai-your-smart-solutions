@@ -15,6 +15,13 @@
       "when": 1796376907456,
       "tag": "0001_checkout_attachment_state_and_revenue",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796468855820,
+      "tag": "0002_admin_order_customer_payment_management",
+      "breakpoints": true
     }
   ]
 }
