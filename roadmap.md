@@ -6,8 +6,11 @@
 - [x] Add validated server-side checkout saving, idempotency, private uploads and exact existing Ziina routing.
 - [x] Add admin-only sign-in, Arabic order/customer management, manual Ziina reconciliation, verified revenue, search, filters and CSV export.
 - [x] Assign the first administrator automatically when its Cloud user is created.
-- [ ] Test unauthorized access, checkout durability, attachment privacy, admin flows and responsive UI.
-- [ ] Run security scans; do not publish automatically.
+- [x] Test signed-out and authenticated non-admin denial, direct private-row/file blocking, checkout durability, admin sign-in and zero test revenue.
+- [x] Verify all paid service-card routes and exact prices without charges; retain pending status for every test payment.
+- [x] Clear all known production dependency advisories and rerun pricing, payment-safety, type and browser checks.
+- [ ] Confirm actual FormSubmit inbox receipt; the draft checkout sent the real notification request, but inbox delivery is not observable here.
+- [ ] Automated project security scanners cannot inspect drafts; rerun them only if the user later chooses to accept the draft. Do not publish automatically.
 
 ## Existing storefront safeguards
 - [x] Preserve all 12 services, prices, creator scope, designs and existing Ziina links.
