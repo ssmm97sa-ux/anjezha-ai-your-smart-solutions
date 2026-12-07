@@ -82,6 +82,10 @@ export type Database = {
           details: string
           id: string
           idempotency_key: string
+          notification_attempts: number
+          notification_error: string | null
+          notification_sent_at: string | null
+          notification_status: string
           price_aed: number
           reference: string
           service_id: string
@@ -96,6 +100,10 @@ export type Database = {
           details: string
           id?: string
           idempotency_key: string
+          notification_attempts?: number
+          notification_error?: string | null
+          notification_sent_at?: string | null
+          notification_status?: string
           price_aed: number
           reference?: string
           service_id: string
@@ -110,6 +118,10 @@ export type Database = {
           details?: string
           id?: string
           idempotency_key?: string
+          notification_attempts?: number
+          notification_error?: string | null
+          notification_sent_at?: string | null
+          notification_status?: string
           price_aed?: number
           reference?: string
           service_id?: string

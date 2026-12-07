@@ -129,6 +129,13 @@ export const submitOrder = createServerFn({ method: "POST" })
 
     if (attachmentStatus === "pending") throw new Error("Attachment is not confirmed");
 
+    // Email failure never blocks the saved order; status is recorded for retry.
+    const { data: notice } = await supabaseAdmin.from("orders").select("notification_status").eq("id", orderId).single();
+    if (notice?.notification_status !== "sent") {
+      const { notifyOrder } = await import("@/lib/order-notify.server");
+      await notifyOrder(orderId);
+    }
+
     return {
       reference,
       paymentLink: getPaymentLink(service),

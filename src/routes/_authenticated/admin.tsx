@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { allServices } from "@/lib/services";
 import {
-  getAdminDashboard, getAttachmentDownload, reconcilePayment, updateCustomer, updateOrderStatus,
+  getAdminDashboard, getAttachmentDownload, reconcilePayment, retryOrderNotification, updateCustomer, updateOrderStatus,
 } from "@/lib/admin.functions";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -40,6 +40,7 @@ function AdminDashboard() {
   const queryClient = useQueryClient();
   const fetchDashboard = useServerFn(getAdminDashboard);
   const changeOrderStatus = useServerFn(updateOrderStatus);
+  const retryNotice = useServerFn(retryOrderNotification);
   const saveCustomer = useServerFn(updateCustomer);
   const savePayment = useServerFn(reconcilePayment);
   const downloadAttachment = useServerFn(getAttachmentDownload);
@@ -155,6 +156,7 @@ function AdminDashboard() {
             <div className="text-left"><p className="text-xl font-bold">{money.format(order.price_aed)}</p><p className="mt-1 text-xs text-muted-foreground">{date.format(new Date(order.created_at))}</p></div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs" data-testid={`notice-${order.reference}`}><span className={order.notification_status === "sent" ? "rounded-full bg-secondary px-2 py-1 text-accent" : "rounded-full bg-destructive/10 px-2 py-1 text-destructive"}>إشعار البريد: {order.notification_status === "sent" ? "تم الإرسال" : order.notification_status === "failed" ? "فشل" : "قيد الانتظار"} ({order.notification_attempts})</span>{order.notification_status !== "sent" && <button type="button" className="rounded-full border px-3 py-1 font-semibold" disabled={busyId === order.id} onClick={() => void run(order.id, async () => { const r = await retryNotice({ data: { orderId: order.id } }); if (r.status !== "sent") throw new Error("failed"); }, "تم إرسال الإشعار.")}>إعادة إرسال الإشعار</button>}</div>
             <label className="text-xs text-muted-foreground">حالة الطلب<select aria-label={`حالة الطلب ${order.reference}`} className="field-input mt-1 text-sm text-foreground" value={order.status} disabled={busyId === order.id} onChange={(e) => void run(order.id, () => changeOrderStatus({ data: { orderId: order.id, status: e.target.value as Tables<"orders">["status"] } }), "تم تحديث حالة الطلب.")}>{orderStatuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <div className="rounded-xl bg-secondary p-3 text-sm"><span className="block text-xs text-muted-foreground">حالة الدفع</span><strong>{paymentStatuses.find(([value]) => value === payment?.status)?.[1] ?? "بانتظار التحقق"}</strong>{payment?.provider_reference && <span className="mt-1 block break-all text-xs" dir="ltr">{payment.provider_reference}</span>}</div>
             <div className="flex flex-wrap items-center gap-2"><Button variant="outline" onClick={() => beginPayment(order)}>مطابقة الدفع</Button>{attachments.has(order.id) && <Button variant="outline" disabled={busyId === `file-${order.id}`} onClick={() => void run(`file-${order.id}`, async () => { const result = await downloadAttachment({ data: { orderId: order.id } }); const anchor = document.createElement("a"); anchor.href = result.url; anchor.target = "_blank"; anchor.rel = "noopener noreferrer"; anchor.click(); }, "تم إنشاء رابط خاص صالح لمدة دقيقة.")}><Download /> المرفق</Button>}</div>

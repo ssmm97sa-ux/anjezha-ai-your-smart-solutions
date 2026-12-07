@@ -118,3 +118,12 @@ export const getAttachmentDownload = createServerFn({ method: "POST" })
     if (signedError) throw new Error("Could not create a private download link");
     return { url: signed.signedUrl, name: attachment.original_name };
   });
+
+export const retryOrderNotification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ orderId: z.string().uuid() }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { notifyOrder } = await import("@/lib/order-notify.server");
+    return { status: await notifyOrder(data.orderId) };
+  });

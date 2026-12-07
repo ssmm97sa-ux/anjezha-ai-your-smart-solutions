@@ -73,17 +73,6 @@ function OrderPage() {
       if (!canProceedToPayment(saved) && paymentLink) throw new Error("Payment was not confirmed");
       setSavedReference(saved.reference);
 
-      // Preserve the existing FormSubmit notification without treating its
-      // opaque response as a save receipt. Attachments stay in private storage.
-      const notification = new FormData();
-      for (const key of ["name", "email", "phone", "details", "_captcha", "_service", "_service_id", "_price"]) {
-        const value = payload.get(key);
-        if (typeof value === "string") notification.set(key, value);
-      }
-      notification.set("order_reference", saved.reference);
-      notification.set("attachment_storage", saved.attachmentStatus === "stored" ? "Private attachment stored" : "No attachment");
-      void fetch(form.action, { method: "POST", body: notification, mode: "no-cors", keepalive: true }).catch(() => undefined);
-
       if (canProceedToPayment(saved)) window.location.assign(saved.paymentLink);
     } catch {
       setSubmissionError("تعذّر تأكيد حفظ الطلب أو المرفق. لم يتم تحويلك للدفع؛ أعد المحاولة بالتفاصيل نفسها.");
@@ -106,7 +95,6 @@ function OrderPage() {
       {savedReference && !paymentLink && <div role="status" className="mb-6 rounded-lg border border-accent/30 bg-secondary p-5 text-sm leading-7"><p className="font-bold">تم حفظ طلب الاهتمام بنجاح</p><p className="text-muted-foreground">رقم الطلب: <span dir="ltr">{savedReference}</span>. لن يتم تحصيل أي مبلغ أو تحويلك لباقة أخرى.</p></div>}
 
       <form
-        action="https://formsubmit.co/ss.mm.97@hotmail.com"
         method="POST"
         encType="multipart/form-data"
         onSubmit={handleSubmit}
