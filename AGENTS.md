@@ -14,3 +14,4 @@
 - Share creator catalog, scope, examples and FAQ sections between the homepage and creator category route to keep deliverables consistent.
 - Fail closed on checkout until a server-confirmed durable save exists; FormSubmit opaque responses and client UUID references are not save receipts. This prevents charging for lost orders.
 - Keep the admin surface data-free until server-side authentication and role authorization are connected; no client-only access gates or demo revenue. This protects private customer data.
+- Order notifications are sent server-side via Resend (src/lib/order-notify.server.ts) after the order is saved; failures are recorded on the order and retried from admin, never blocking checkout.

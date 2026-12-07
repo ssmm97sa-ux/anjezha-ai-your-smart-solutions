@@ -14,9 +14,9 @@ export async function notifyOrder(orderId: string): Promise<"sent" | "failed"> {
   const c = (order as any).customers ?? {};
   let error: string | null = null;
   try {
-    const key = process.env.RESEND_API_KEY;
+    const key = process.env["RESEND_API_KEY"];
     if (!key) throw new Error("RESEND_API_KEY is not configured");
-    const from = process.env.RESEND_FROM ?? "Anjezha AI <onboarding@resend.dev>";
+    const from = process.env["RESEND_FROM"] ?? "Anjezha AI <onboarding@resend.dev>";
     const rows: [string, string][] = [
       ["Reference", order.reference], ["Service", order.service_title], ["Price", `${order.price_aed} AED`],
       ["Name", c.full_name ?? ""], ["Email", c.email ?? ""], ["Phone", c.phone ?? ""],
