@@ -15,3 +15,9 @@
 ## Existing storefront safeguards
 - [x] Preserve all 12 services, prices, creator scope, designs and existing Ziina links.
 - [x] Keep checkout fail-closed until durable order saving exists.
+
+## Pre-launch hardening
+- [ ] Add durable checkout rate limits after confirmation of the ad-hoc database-backed tradeoff.
+- [ ] Neutralize spreadsheet formulas in admin CSV exports and test risky inputs.
+- [ ] Restrict private-data grants while preserving administrator and secure checkout access.
+- [ ] Document the safe owner invitation path without creating an account or sending email.

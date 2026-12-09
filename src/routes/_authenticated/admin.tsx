@@ -6,6 +6,7 @@ import { Download, LogOut, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { allServices } from "@/lib/services";
+import { csvCell } from "@/lib/csv";
 import {
   getAdminDashboard, getAttachmentDownload, reconcilePayment, retryOrderNotification, updateCustomer, updateOrderStatus,
 } from "@/lib/admin.functions";
@@ -30,10 +31,6 @@ const orderStatuses = [
 const paymentStatuses = [["pending", "بانتظار التحقق"], ["verified", "موثّقة"], ["failed", "فاشلة"]] as const;
 const money = new Intl.NumberFormat("ar-AE", { style: "currency", currency: "AED", maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat("ar-AE", { dateStyle: "medium", timeStyle: "short" });
-
-function csvCell(value: unknown) {
-  return `"${String(value ?? "").replaceAll('"', '""')}"`;
-}
 
 function AdminDashboard() {
   const navigate = useNavigate();
