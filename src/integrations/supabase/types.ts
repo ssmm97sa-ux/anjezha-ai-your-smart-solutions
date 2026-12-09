@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       customers: {
@@ -18,6 +23,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -46,6 +52,7 @@ export type Database = {
           size_bytes: number
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -93,6 +100,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attachment_status?: string
           created_at?: string
@@ -155,6 +163,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_aed: number
           created_at?: string
@@ -209,6 +218,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -230,6 +240,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -250,7 +261,7 @@ export type Database = {
     }
     Functions: {
       admin_revenue_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           current_month_aed: number
           total_aed: number
@@ -402,4 +413,3 @@ export const Constants = {
     },
   },
 } as const
-
